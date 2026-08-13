@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Bulletin - Dynamic Digital Notice Board</title>
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- RemixIcon Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Urgent Notice Ticker -->
+    <div class="ticker-wrap" id="tickerWrap">
+      <div class="ticker-label"><i class="ri-flashlight-fill"></i> Urgent Broadcast</div>
+      <div class="ticker-content" id="tickerContent">
+        Loading latest announcements...
+      </div>
+    </div>
+
+    <!-- Application Header -->
+    <header class="app-header">
+      <div class="nav-container">
+        <a href="#" class="brand-logo">
+          <div class="brand-icon">
+            <i class="ri-notification-3-line"></i>
+          </div>
+          <div class="brand-text">
+            <h1>Campus Bulletin</h1>
+            <p>Digital Announcement System</p>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <!-- Role Switcher -->
+          <div class="role-badge-group">
+            <button class="role-btn active" id="roleStudentBtn">
+              <i class="ri-user-line"></i> Student Portal
+            </button>
+            <button class="role-btn" id="roleAdminBtn">
+              <i class="ri-shield-user-line"></i> Admin Portal
+            </button>
+          </div>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+            <i class="ri-moon-line"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Admin Toolbar (Visible only in Admin Mode) -->
+      <section class="admin-panel-bar" id="adminPanelBar" style="display: none;">
+        <div class="admin-info">
+          <i class="ri-admin-line"></i>
+          <div>
+            <h3 style="font-size:1.05rem;">Authorized Management Panel</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);">Publish, edit, pin, or archive campus announcements.</p>
+          </div>
+        </div>
+        <button class="admin-btn" id="createNoticeBtn">
+          <i class="ri-add-line"></i> New Announcement
+        </button>
+      </section>
+
+      <!-- Admin Analytics Grid (Visible only in Admin Mode) -->
+      <section class="stats-grid" id="statsContainer"></section>
+
+      <!-- Search & Filters Bar -->
+      <section class="controls-card">
+        <div class="search-row">
+          <div class="search-input-group">
+            <i class="ri-search-line"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search notices by title, keyword, or publisher...">
+          </div>
+
+          <select id="departmentSelect" class="filter-select">
+            <option value="All">All Departments</option>
+            <option value="CSE">Computer Science & Eng. (CSE)</option>
+            <option value="ECE">Electronics & Comm. (ECE)</option>
+            <option value="ME">Mechanical Engineering (ME)</option>
+            <option value="Civil">Civil Engineering</option>
+            <option value="EEE">Electrical Engineering (EEE)</option>
+          </select>
+
+          <select id="yearSelect" class="filter-select">
+            <option value="All">All Student Batches</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+
+          <button class="cat-tab" id="bookmarkFilterBtn" style="display:flex;align-items:center;gap:6px;">
+            <i class="ri-bookmark-line"></i> Bookmarks
+          </button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="categories-tabs" id="categoryTabs">
+          <button class="cat-tab active" data-cat="All">All Notices</button>
+          <button class="cat-tab" data-cat="Exams"><i class="ri-file-list-3-line"></i> Exams</button>
+          <button class="cat-tab" data-cat="Placements"><i class="ri-briefcase-line"></i> Placements</button>
+          <button class="cat-tab" data-cat="Academic"><i class="ri-book-open-line"></i> Academic</button>
+          <button class="cat-tab" data-cat="Events"><i class="ri-calendar-event-line"></i> Events</button>
+          <button class="cat-tab" data-cat="Hostel"><i class="ri-building-4-line"></i> Hostel</button>
+          <button class="cat-tab" data-cat="Sports"><i class="ri-trophy-line"></i> Sports</button>
+        </div>
+      </section>
+
+      <!-- Section Header -->
+      <section class="section-header">
+        <div style="display:flex;align-items:center;">
+          <h2>Announcements Feed</h2>
+          <span class="notice-count-badge" id="noticeCountText">Loading...</span>
+        </div>
+      </section>
+
+      <!-- Notices Cards Grid -->
+      <section class="notices-grid" id="noticeFeed">
+        <!-- Rendered dynamically by app.js -->
+      </section>
+
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>Digital Notice Board System &bull; Internal Hackathon 2026 Submission (Problem Statement #2)</p>
+      <p style="font-size:0.75rem;margin-top:4px;color:var(--text-muted);">Real-Time College Communication & Announcement Portal</p>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       MODALS
+       ========================================================================== -->
+
+  <!-- 1. Notice Create / Edit Modal -->
+  <div class="modal-overlay" id="formModalOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="formModalTitle">Publish New Announcement</h3>
+        <button class="close-modal-btn" id="closeFormModalBtn">&times;</button>
+      </div>
+      
+      <form id="noticeForm">
+        <input type="hidden" id="noticeIdInput">
+        
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="formTitle">Notice Title *</label>
+            <input type="text" id="formTitle" class="form-control" placeholder="e.g. Schedule for End Semester Examinations Autumn 2026" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formCategory">Category *</label>
+              <select id="formCategory" class="form-control">
+                <option value="Academic">Academic</option>
+                <option value="Exams">Exams</option>
+                <option value="Placements">Placements</option>
+                <option value="Events">Events</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Sports">Sports</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="formPriority">Priority Level *</label>
+              <select id="formPriority" class="form-control">
+                <option value="Normal">Normal</option>
+                <option value="Important">Important</option>
+                <option value="Urgent">Urgent Broadcast</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formDepartment">Target Department</label>
+              <select id="formDepartment" class="form-control">
+                <option value="All">All Departments</option>
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="ME">ME</option>
+                <option value="Civil">Civil</option>
+                <option value="EEE">EEE</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="formTargetYear">Target Batch / Year</label>
+              <select id="formTargetYear" class="form-control">
+                <option value="All">All Batches</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formContent">Announcement Details & Description *</label>
+            <textarea id="formContent" class="form-control" placeholder="Write full announcement details..." required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formAuthor">Publishing Authority / Dept</label>
+              <input type="text" id="formAuthor" class="form-control" placeholder="e.g. Office of Academic Affairs">
+            </div>
+
+            <div class="form-group">
+              <label for="formExpiry">Expiration Date (Optional)</label>
+              <input type="date" id="formExpiry" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formAttachmentName">Attachment Document Name (Optional)</label>
+            <input type="text" id="formAttachmentName" class="form-control" placeholder="e.g. Circular_Notice_2026.pdf">
+          </div>
+
+          <label class="checkbox-group">
+            <input type="checkbox" id="formPinned">
+            <span>Pin this announcement to top of feed</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelFormBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Publish Announcement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Detailed Notice View Modal -->
+  <div class="modal-overlay" id="viewModalOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Announcement View</h3>
+        <button class="close-modal-btn" id="closeViewModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body" id="viewModalContent">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="shareNoticeBtn">
+          <i class="ri-share-line"></i> Share
+        </button>
+        <button type="button" class="btn-primary" id="printNoticeBtn">
+          <i class="ri-printer-line"></i> Print Notice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Admin Authentication Modal -->
+  <div class="modal-overlay" id="authModalOverlay">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3>Admin Portal Authentication</h3>
+        <button class="close-modal-btn" id="closeAuthModalBtn">&times;</button>
+      </div>
+
+      <form id="authForm">
+        <div class="modal-body">
+          <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:12px;">
+            Enter the authorized admin passkey to publish and manage announcements.
+          </p>
+          
+          <div class="form-group">
+            <label for="passkeyInput">Admin Passkey</label>
+            <input type="password" id="passkeyInput" class="form-control" placeholder="Default passkey: admin123" required autocomplete="current-password">
+          </div>
+
+          <div id="authErrorMsg" style="color:#dc2626;font-size:0.8rem;display:none;margin-top:6px;">
+            Invalid Passkey! Hint: use <strong>admin123</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary" style="width:100%;">Authorize Access</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
